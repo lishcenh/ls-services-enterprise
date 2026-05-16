@@ -1,7 +1,23 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+
+// ── Scroll-reveal hook ──────────────────────────────────────────
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { el.classList.add('revealed'); observer.disconnect() } },
+      { threshold: 0.12 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return ref
+}
 
 const NAV_LINKS = [
   { label: 'Services', href: '#services' },
@@ -84,6 +100,11 @@ export default function Home() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
 
+  const servicesRef  = useReveal()
+  const whyUsRef     = useReveal()
+  const reviewsRef   = useReveal()
+  const contactRef   = useReveal()
+
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
@@ -101,12 +122,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 rounded-full overflow-hidden bg-amber-100 flex items-center justify-center">
-              <Image
-                src="/logo.jpg"
-                alt="LS Services Enterprise logo"
-                fill
-                className="object-cover"
-              />
+              <Image src="/logo.jpg" alt="LS Services Enterprise logo" fill className="object-cover" />
             </div>
             <div>
               <span className="font-semibold text-stone-900 text-sm leading-tight block">LS Services</span>
@@ -115,18 +131,14 @@ export default function Home() {
           </div>
           <nav className="hidden md:flex items-center gap-8">
             {NAV_LINKS.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="text-sm text-stone-600 hover:text-amber-600 transition-colors"
-              >
+              <a key={l.href} href={l.href} className="text-sm text-stone-600 hover:text-amber-600 transition-colors duration-200">
                 {l.label}
               </a>
             ))}
           </nav>
           <a
             href="#contact"
-            className="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
+            className="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-all duration-200 hover:scale-105 hover:shadow-md"
           >
             Get a Free Quote
           </a>
@@ -137,34 +149,50 @@ export default function Home() {
       <section style={{ backgroundColor: '#FDF6EC' }} className="py-24 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-14">
           <div className="flex-1 max-w-xl">
-            <span className="inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full mb-6 tracking-wide uppercase">
+            <span
+              className="inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full mb-6 tracking-wide uppercase animate-fade-up"
+              style={{ animationDelay: '0ms' }}
+            >
               One-Stop Accounting Firm
             </span>
-            <h1 className="text-4xl md:text-5xl font-bold text-stone-900 leading-tight mb-6">
+            <h1
+              className="text-4xl md:text-5xl font-bold text-stone-900 leading-tight mb-6 animate-fade-up"
+              style={{ animationDelay: '100ms' }}
+            >
               We handle the numbers,{' '}
               <span className="text-amber-600">just focus on your business.</span>
             </h1>
-            <p className="text-lg text-stone-500 leading-relaxed mb-8">
+            <p
+              className="text-lg text-stone-500 leading-relaxed mb-8 animate-fade-up"
+              style={{ animationDelay: '200ms' }}
+            >
               LS Services Enterprise provides professional accounting, tax, and payroll services
               designed specifically for Malaysian SME owners — so you can run your business with confidence.
             </p>
-            <div className="flex flex-wrap gap-4">
+            <div
+              className="flex flex-wrap gap-4 animate-fade-up"
+              style={{ animationDelay: '300ms' }}
+            >
               <a
                 href="#contact"
-                className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-8 py-3.5 rounded-full transition-colors shadow-sm"
+                className="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-8 py-3.5 rounded-full transition-all duration-200 shadow-sm hover:shadow-md hover:scale-105"
               >
                 Get a Free Quote
               </a>
               <a
                 href="#services"
-                className="text-stone-700 border border-stone-300 hover:border-amber-400 hover:text-amber-600 font-medium px-8 py-3.5 rounded-full transition-colors"
+                className="text-stone-700 border border-stone-300 hover:border-amber-400 hover:text-amber-600 font-medium px-8 py-3.5 rounded-full transition-all duration-200 hover:scale-105"
               >
                 See Our Services
               </a>
             </div>
           </div>
-          {/* Stats card panel */}
-          <div className="flex-shrink-0 w-full md:w-80">
+
+          {/* Stats card */}
+          <div
+            className="flex-shrink-0 w-full md:w-80 animate-fade-up"
+            style={{ animationDelay: '400ms' }}
+          >
             <div className="bg-white rounded-3xl shadow-sm border border-stone-100 p-8 flex flex-col gap-6">
               {[
                 { stat: '100+', label: 'SME clients served' },
@@ -185,22 +213,21 @@ export default function Home() {
       {/* ── SERVICES ── */}
       <section id="services" className="py-20 px-6 bg-white">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
+          <div ref={servicesRef} className="reveal text-center mb-12">
             <h2 className="text-2xl font-bold text-stone-900 mb-2">Our Essential Services Include</h2>
             <p className="text-stone-400 text-sm max-w-md mx-auto">
               Everything your business needs to stay compliant and financially healthy.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            {SERVICES.map((s) => (
+            {SERVICES.map((s, i) => (
               <div
                 key={s.title}
-                className="flex flex-col items-center text-center bg-stone-50 hover:bg-amber-50 border border-stone-100 hover:border-amber-200 rounded-2xl p-8 transition-colors group"
+                className="reveal flex flex-col items-center text-center bg-stone-50 hover:bg-amber-50 border border-stone-100 hover:border-amber-200 rounded-2xl p-8 transition-all duration-300 group hover:-translate-y-1 hover:shadow-md"
+                style={{ transitionDelay: `${i * 80}ms` }}
               >
-                <div className="text-amber-600 mb-4">{s.icon}</div>
-                <h3 className="font-semibold text-stone-900 mb-2 group-hover:text-amber-700 transition-colors">
-                  {s.title}
-                </h3>
+                <div className="text-amber-600 mb-4 transition-transform duration-300 group-hover:scale-110">{s.icon}</div>
+                <h3 className="font-semibold text-stone-900 mb-2 group-hover:text-amber-700 transition-colors">{s.title}</h3>
                 <p className="text-sm text-stone-400 leading-relaxed">{s.desc}</p>
               </div>
             ))}
@@ -217,9 +244,9 @@ export default function Home() {
               We built our practice around SME owners — people who need reliable expertise without enterprise-level complexity.
             </p>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            {/* Featured card — mirrors the reference's office/team photo card */}
-            <div className="bg-amber-600 rounded-3xl p-10 flex flex-col justify-between min-h-64 text-white">
+          <div ref={whyUsRef} className="reveal grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            {/* Featured card */}
+            <div className="bg-amber-600 rounded-3xl p-10 flex flex-col justify-between min-h-64 text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
               <div className="text-4xl mb-6">🏢</div>
               <div>
                 <p className="text-sm font-medium uppercase tracking-widest text-amber-200 mb-2">About Us</p>
@@ -229,7 +256,11 @@ export default function Home() {
             {/* Points list */}
             <div className="flex flex-col gap-4">
               {WHY_US.map((w, i) => (
-                <div key={w.title} className="flex gap-4 bg-white rounded-2xl p-5 shadow-sm border border-stone-100">
+                <div
+                  key={w.title}
+                  className="flex gap-4 bg-white rounded-2xl p-5 shadow-sm border border-stone-100 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  style={{ transitionDelay: `${i * 60}ms` }}
+                >
                   <div className="flex-shrink-0 w-9 h-9 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">
                     {String.fromCharCode(65 + i)}
                   </div>
@@ -251,9 +282,13 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-stone-900 mb-3">What Our Clients Say</h2>
             <p className="text-stone-500">Real feedback from SME owners just like you.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {REVIEWS.map((r) => (
-              <div key={r.name} className="bg-stone-50 border border-stone-100 rounded-2xl p-6 flex flex-col gap-4">
+          <div ref={reviewsRef} className="reveal grid grid-cols-1 md:grid-cols-3 gap-6">
+            {REVIEWS.map((r, i) => (
+              <div
+                key={r.name}
+                className="bg-stone-50 border border-stone-100 rounded-2xl p-6 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                style={{ transitionDelay: `${i * 80}ms` }}
+              >
                 <div className="flex gap-1 text-amber-400 text-sm">
                   {'★★★★★'.split('').map((s, i) => <span key={i}>{s}</span>)}
                 </div>
@@ -282,14 +317,14 @@ export default function Home() {
               Tell us about your business and we&apos;ll get back to you with a tailored quote within one business day.
             </p>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div ref={contactRef} className="reveal grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact form */}
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-stone-100">
               {submitted ? (
                 <div className="flex flex-col items-center justify-center h-full py-12 text-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-2xl">✅</div>
-                  <h3 className="text-xl font-semibold text-stone-900">Message Sent!</h3>
-                  <p className="text-stone-500 text-sm max-w-xs">
+                  <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center text-2xl animate-fade-up">✅</div>
+                  <h3 className="text-xl font-semibold text-stone-900 animate-fade-up" style={{ animationDelay: '100ms' }}>Message Sent!</h3>
+                  <p className="text-stone-500 text-sm max-w-xs animate-fade-up" style={{ animationDelay: '200ms' }}>
                     Thank you for reaching out. We&apos;ll contact you within one business day.
                   </p>
                 </div>
@@ -298,53 +333,38 @@ export default function Home() {
                   <div>
                     <label className="block text-sm font-medium text-stone-700 mb-1.5">Your Name</label>
                     <input
-                      type="text"
-                      name="name"
-                      required
-                      value={form.name}
-                      onChange={handleChange}
+                      type="text" name="name" required value={form.name} onChange={handleChange}
                       placeholder="e.g. Ahmad Razif"
-                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition"
+                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition-all duration-200"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-stone-700 mb-1.5">Email Address</label>
                     <input
-                      type="email"
-                      name="email"
-                      required
-                      value={form.email}
-                      onChange={handleChange}
+                      type="email" name="email" required value={form.email} onChange={handleChange}
                       placeholder="you@company.com"
-                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition"
+                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition-all duration-200"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-stone-700 mb-1.5">Phone Number</label>
                     <input
-                      type="tel"
-                      name="phone"
-                      value={form.phone}
-                      onChange={handleChange}
+                      type="tel" name="phone" value={form.phone} onChange={handleChange}
                       placeholder="+60 12-345 6789"
-                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition"
+                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition-all duration-200"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-stone-700 mb-1.5">How can we help?</label>
                     <textarea
-                      name="message"
-                      required
-                      rows={4}
-                      value={form.message}
-                      onChange={handleChange}
+                      name="message" required rows={4} value={form.message} onChange={handleChange}
                       placeholder="Tell us about your business and the services you need..."
-                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition resize-none"
+                      className="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent transition-all duration-200 resize-none"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3.5 rounded-full transition-colors shadow-sm"
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-3.5 rounded-full transition-all duration-200 shadow-sm hover:shadow-md hover:scale-[1.02]"
                   >
                     Send Message
                   </button>
@@ -373,10 +393,8 @@ export default function Home() {
                   ))}
                 </ul>
               </div>
-              <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5">
-                <p className="text-sm text-amber-800 font-medium">
-                  💬 Prefer WhatsApp?
-                </p>
+              <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                <p className="text-sm text-amber-800 font-medium">💬 Prefer WhatsApp?</p>
                 <p className="text-sm text-amber-700 mt-1">
                   Message us directly on WhatsApp for a faster response — we typically reply within a few hours.
                 </p>
@@ -384,7 +402,7 @@ export default function Home() {
                   href="https://wa.me/60312345678"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block mt-3 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
+                  className="inline-block mt-3 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-all duration-200 hover:scale-105"
                 >
                   WhatsApp Us
                 </a>
@@ -399,12 +417,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex items-center gap-3">
             <div className="relative w-9 h-9 rounded-full overflow-hidden bg-amber-100 flex items-center justify-center">
-              <Image
-                src="/logo.jpg"
-                alt="LS Services Enterprise logo"
-                fill
-                className="object-cover"
-              />
+              <Image src="/logo.jpg" alt="LS Services Enterprise logo" fill className="object-cover" />
             </div>
             <div>
               <span className="font-semibold text-white text-sm block">LS Services Enterprise</span>
@@ -413,7 +426,7 @@ export default function Home() {
           </div>
           <nav className="flex flex-wrap gap-6">
             {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href} className="text-sm hover:text-amber-400 transition-colors">
+              <a key={l.href} href={l.href} className="text-sm hover:text-amber-400 transition-colors duration-200">
                 {l.label}
               </a>
             ))}
