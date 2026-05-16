@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm install --prefix \"C:\\\\Users\\\\Lishcen\\\\Documents\\\\xxx_landing_page\")",
+      "mcp__Claude_Preview__preview_start",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 10; \"Status: $\\($r.StatusCode\\)\" } catch { \"Error: $_\" })",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 10; $body = $r.Content; $checks = @{ \"pink-50\" = $body.Contains\\(\"pink-50\"\\); \"We handle the numbers\" = $body.Contains\\(\"We handle the numbers\"\\); \"Taxation\" = $body.Contains\\(\"Taxation\"\\); \"Accounting\" = $body.Contains\\(\"Accounting\"\\); \"Payroll\" = $body.Contains\\(\"Payroll\"\\); \"lishcenht\" = $body.Contains\\(\"lishcenht\"\\); \"011-2345\" = $body.Contains\\(\"011-2345\"\\) }; $checks.GetEnumerator\\(\\) | ForEach-Object { \"$\\($_.Key\\): $\\($_.Value\\)\" } } catch { \"Error: $_\" })"
+    ]
+  }
+}
